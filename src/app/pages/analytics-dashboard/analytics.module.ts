@@ -3,7 +3,8 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
-import { StatsPage } from './stats.page';
+import { StatsPage } from './analytics.page';
+import { FirebaseService } from '../../services/firebase.service';
 
 @NgModule({
   imports: [
@@ -17,6 +18,7 @@ import { StatsPage } from './stats.page';
       }
     ])
   ],
-  declarations: [StatsPage]
+  declarations: [StatsPage],
+  providers: [FirebaseService]
 })
-export class StatsPageModule {}
+export class AnalyticsPageModule {}

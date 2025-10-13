@@ -7,13 +7,13 @@
     width: 80px;
     height: 80px;
     margin: 0 auto 20px;
-    background: linear-gradient(135deg, #10b981, #047857);
+    background: linear-gradient(135deg, #2563eb, #1d4ed8);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 8px 16px rgba(16, 185, 129, 0.2);
-    
+    box-shadow: 0 8px 16px rgba(37, 99, 235, 0.2);
+
     ion-icon {
       font-size: 40px;
       color: white;
@@ -35,45 +35,7 @@
   }
 }
 
-.stats-section {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 32px;
-  
-  .stat-card {
-    flex: 1;
-    text-align: center;
-    border-radius: 16px;
-    background: #ffffff;
-    border: 1px solid #f3f4f6;
-    
-    ion-card-content {
-      padding: 20px 16px;
-      
-      ion-icon {
-        font-size: 24px;
-        margin-bottom: 12px;
-        color: #10b981;
-      }
-      
-      h3 {
-        font-size: 24px;
-        font-weight: 700;
-        margin: 0 0 6px 0;
-        color: #1f2937;
-      }
-      
-      p {
-        font-size: 12px;
-        margin: 0;
-        color: #6b7280;
-        text-transform: uppercase;
-        font-weight: 600;
-        letter-spacing: 0.5px;
-      }
-    }
-  }
-}
+
 
 .action-cards {
   display: grid;
@@ -112,15 +74,15 @@
         }
         
         &.report {
-          background: linear-gradient(135deg, #10b981, #047857);
+          background: linear-gradient(135deg, #2563eb, #1d4ed8);
         }
-        
+
         &.map {
-          background: linear-gradient(135deg, #10b981, #059669);
+          background: linear-gradient(135deg, #2563eb, #1e40af);
         }
-        
+
         &.stats {
-          background: linear-gradient(135deg, #10b981, #0d9488);
+          background: linear-gradient(135deg, #2563eb, #1e3a8a);
         }
       }
       
@@ -147,69 +109,7 @@
   }
 }
 
-.predictive-card {
-  margin: 0;
-  border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid #f3f4f6;
-  
-  ion-card-header {
-    padding: 20px 20px 0 20px;
-    
-    ion-card-title {
-      font-size: 18px;
-      font-weight: 700;
-      color: #1f2937;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      
-      ion-icon {
-        color: #10b981;
-      }
-    }
-  }
-  
-  ion-card-content {
-    padding: 16px 20px 20px 20px;
-    
-    .insight-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      margin-bottom: 16px;
-      
-      &:last-child {
-        margin-bottom: 0;
-      }
-      
-      ion-icon {
-        font-size: 20px;
-        margin-top: 2px;
-        flex-shrink: 0;
-      }
-      
-      .insight-text {
-        flex: 1;
-        
-        strong {
-          display: block;
-          font-size: 14px;
-          color: #1f2937;
-          margin-bottom: 4px;
-          font-weight: 600;
-        }
-        
-        p {
-          font-size: 13px;
-          margin: 0;
-          color: #6b7280;
-          line-height: 1.4;
-        }
-      }
-    }
-  }
-}
+
 
 // Responsive design
 @media (min-width: 768px) {
@@ -218,13 +118,13 @@
   }
 }
 
-// Green color utilities
-.green-text {
-  color: #10b981;
+// Blue color utilities
+.blue-text {
+  color: #2563eb;
 }
 
-.green-bg {
-  background: #10b981;
+.blue-bg {
+  background: #2563eb;
 }
 
 .white-text {

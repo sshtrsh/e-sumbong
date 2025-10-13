@@ -1,0 +1,77 @@
+<ion-header [translucent]="true">
+  <ion-toolbar>
+    <ion-title>Analytics Dashboard</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar>
+      <ion-title size="large">Analytics Dashboard</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Loading State -->
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner name="crescent"></ion-spinner>
+    <p>Loading statistics...</p>
+  </div>
+
+  <!-- Statistics Cards -->
+  <div *ngIf="!isLoading" class="stats-container">
+
+    <!-- Weekly Reports Chart -->
+    <ion-card class="weekly-chart-card">
+      <ion-card-header>
+        <ion-card-title>📊 Weekly Reports</ion-card-title>
+        <ion-card-subtitle>Day 2</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="chart-container">
+          <canvas #weeklyCanvas width="400" height="300"></canvas>
+        </div>
+        <div class="notorious-day">
+          <p><strong>Notorious Day → {{ notoriousDay }}</strong></p>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+    <!-- Crime Type Distribution -->
+    <ion-card class="crime-types-card">
+      <ion-card-header>
+        <ion-card-title>🏷️ Crime Type Distribution</ion-card-title>
+        <ion-card-subtitle>Real-time Report Analysis</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <div *ngIf="reports.length === 0" class="no-data">
+          <ion-icon name="bar-chart-outline" size="large"></ion-icon>
+          <p>No crime reports yet</p>
+        </div>
+
+        <div *ngIf="reports.length > 0" class="chart-container">
+          <canvas #crimeCanvas width="400" height="300"></canvas>
+        </div>
+
+        <!-- Crime Type Stats List -->
+        <div *ngIf="reports.length > 0" class="crime-stats-list">
+          <div *ngFor="let stat of crimeTypeStats" class="crime-type-item">
+            <div class="crime-type-info">
+              <span class="crime-type-name">{{ stat.name }}</span>
+              <span class="crime-type-count">{{ stat.count }}</span>
+            </div>
+            <div class="crime-type-progress">
+              <ion-progress-bar [value]="stat.percentage / 100"></ion-progress-bar>
+            </div>
+            <div class="crime-type-percentage">{{ stat.percentage }}%</div>
+          </div>
+        </div>
+      </ion-card-content>
+    </ion-card>
+
+
+  </div>
+</ion-content>

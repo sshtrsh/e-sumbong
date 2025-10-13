@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 
-import { StatsPage } from './stats.page';
+import { StatsPage } from './analytics.page';
 
 const routes: Routes = [
   {

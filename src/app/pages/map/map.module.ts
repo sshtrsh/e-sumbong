@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { MapPage } from './map.page';
+import { FirebaseService } from '../../services/firebase.service';
 
 @NgModule({
   imports: [

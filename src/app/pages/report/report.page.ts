@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { AlertController, LoadingController, ToastController } from '@ionic/angular';
 import { Router } from '@angular/router';
+import { FirebaseService, CrimeReport } from '../../services/firebase.service';
 
 @Component({
   selector: 'app-report',
@@ -47,7 +48,8 @@ export class ReportPage implements OnInit {
     private alertController: AlertController,
     private loadingController: LoadingController,
     private toastController: ToastController,
-    private router: Router
+    private router: Router,
+    private firebaseService: FirebaseService
   ) {
     // Set max date to today
     const today = new Date();
@@ -71,14 +73,14 @@ export class ReportPage implements OnInit {
         async (position) => {
           const lat = position.coords.latitude;
           const lng = position.coords.longitude;
-          
+
           // Store coordinates
           this.report.lat = lat;
           this.report.lng = lng;
-          
-          // Try to get address from coordinates
+
+          // Try to get address from coordinates first
           await this.getAddressFromCoordinates(lat, lng);
-          
+
           await loading.dismiss();
           const toast = await this.toastController.create({
             message: 'Location captured successfully',
@@ -91,7 +93,7 @@ export class ReportPage implements OnInit {
         async (error) => {
           await loading.dismiss();
           let errorMessage = 'Unable to get your location. Please enter it manually.';
-          
+
           switch (error.code) {
             case error.PERMISSION_DENIED:
               errorMessage = 'Location access was denied. Please enable location services.';
@@ -103,7 +105,7 @@ export class ReportPage implements OnInit {
               errorMessage = 'Location request timed out. Please try again.';
               break;
           }
-          
+
           const alert = await this.alertController.create({
             header: 'Location Error',
             message: errorMessage,
@@ -132,7 +134,7 @@ export class ReportPage implements OnInit {
     try {
       const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
       const data = await response.json();
-      
+
       if (data && data.display_name) {
         // Use the full display name as location
         this.report.location = data.display_name;
@@ -169,17 +171,6 @@ export class ReportPage implements OnInit {
       return;
     }
 
-    // Validate location (should have coordinates if using current location)
-    if (this.report.location.includes('Near') && (!this.report.lat || !this.report.lng)) {
-      const alert = await this.alertController.create({
-        header: 'Location Required',
-        message: 'Please use the "Use Current Location" button or provide a specific address.',
-        buttons: ['OK']
-      });
-      await alert.present();
-      return;
-    }
-
     this.isSubmitting = true;
 
     const loading = await this.loadingController.create({
@@ -188,13 +179,28 @@ export class ReportPage implements OnInit {
     });
     await loading.present();
 
-    // Simulate API call delay
-    setTimeout(async () => {
+    try {
+      // Create complete report with all required fields for Firebase
+      const completeReport: CrimeReport = {
+        crimeType: this.report.crimeType,
+        date: this.report.date,
+        time: this.report.time,
+        location: this.report.location,
+        description: this.report.description,
+        reporterName: this.report.reporterName,
+        contactNumber: this.report.contactNumber,
+        anonymous: this.report.anonymous,
+        lat: this.report.lat || undefined,
+        lng: this.report.lng || undefined,
+        status: 'pending',
+        timestamp: new Date().toISOString()
+      };
+
+      // Submit to Firebase - this should now work
+      await this.firebaseService.addReport(completeReport);
+
       await loading.dismiss();
       this.isSubmitting = false;
-
-      // Save to localStorage (for now)
-      this.saveReportToStorage();
 
       const alert = await this.alertController.create({
         header: 'Report Submitted',
@@ -215,22 +221,19 @@ export class ReportPage implements OnInit {
         ]
       });
       await alert.present();
-    }, 2000);
-  }
+    } catch (error) {
+      await loading.dismiss();
+      this.isSubmitting = false;
 
-  private saveReportToStorage() {
-    const reports = JSON.parse(localStorage.getItem('crimeReports') || '[]');
-    const newReport = {
-      ...this.report,
-      id: Date.now(), // Use timestamp for unique ID
-      status: 'pending',
-      timestamp: new Date().toISOString()
-    };
-    
-    reports.push(newReport);
-    localStorage.setItem('crimeReports', JSON.stringify(reports));
-    
-    console.log('Report saved:', newReport);
+      console.error('Report submission error:', error);
+
+      const alert = await this.alertController.create({
+        header: 'Submission Failed',
+        message: `There was an error submitting your report: ${(error as any)?.message || 'Unknown error'}. Please try again.`,
+        buttons: ['OK']
+      });
+      await alert.present();
+    }
   }
 
   private resetForm() {

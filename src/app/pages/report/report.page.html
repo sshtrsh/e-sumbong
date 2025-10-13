@@ -66,13 +66,14 @@
             <ion-item lines="none" class="custom-item">
               <ion-icon name="time" slot="start" color="primary"></ion-icon>
               <ion-label position="stacked" class="custom-label">
-                Time of Incident
+                Time of Incident <span class="required">*</span>
               </ion-label>
-              <ion-input 
-                type="time" 
+              <ion-input
+                type="time"
                 [(ngModel)]="report.time"
                 name="time"
-                placeholder="Select time">
+                placeholder="Select time"
+                required>
               </ion-input>
             </ion-item>
           </div>

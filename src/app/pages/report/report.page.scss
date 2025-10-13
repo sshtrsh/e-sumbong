@@ -5,7 +5,7 @@
 }
 
 .form-header {
-  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
   padding: 32px 24px;
   text-align: center;
   margin: -16px -16px 24px -16px;
@@ -68,7 +68,7 @@
   ion-icon {
     font-size: 24px;
     margin-right: 12px;
-    color: #10b981;
+    color: #2563eb;
   }
 }
 
@@ -112,30 +112,29 @@ ion-textarea {
   padding-right: 8px;
 }
 
-/* Fix location button color */
 .location-btn {
   margin-top: 8px;
   margin-left: 40px;
   font-size: 13px;
-  color: #10b981 !important; /* Changed to black */
-  
+  color: #2563eb !important;
+
   ion-icon {
     font-size: 16px;
-    color: #10b981 !important; /* Changed to black */
+    color: #2563eb !important;
   }
 }
 
 .checkbox-item {
   --background: transparent;
   --padding-start: 0;
-  
+
   ion-checkbox {
     margin-right: 12px;
-    --border-color: #10b981;
+    --border-color: #2563eb;
     --checkmark-color: white;
-    --background-checked: #10b981;
+    --background-checked: #2563eb;
   }
-  
+
   .checkbox-label {
     font-size: 14px;
     color: #1f2937;
@@ -143,7 +142,7 @@ ion-textarea {
 }
 
 .submit-btn {
-  --background: linear-gradient(135deg, #10b981, #047857);
+  --background: linear-gradient(135deg, #2563eb, #1d4ed8);
   --border-radius: 12px;
   height: 56px;
   font-size: 16px;
@@ -151,8 +150,8 @@ ion-textarea {
   margin-top: 24px;
   text-transform: none;
   letter-spacing: 0.5px;
-  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
-  
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+
   &:disabled {
     opacity: 0.5;
   }
@@ -160,28 +159,28 @@ ion-textarea {
 
 .info-card {
   border-radius: 12px;
-  background: #f0fdf4;
+  background: #b0d9f5;
   box-shadow: none;
   margin: 16px 0;
-  border: 1px solid #d1fae5;
+  border: 1px solid #5e75c0;
   
   .info-content {
     display: flex;
     align-items: flex-start;
     gap: 12px;
-    
+
     ion-icon {
       font-size: 24px;
       flex-shrink: 0;
       margin-top: 2px;
-      color: #10b981;
+      color: #2563eb;
     }
-    
+
     p {
       margin: 0;
       font-size: 13px;
       line-height: 1.6;
-      color: #065f46;
+      color: #1e40af;
     }
   }
 }

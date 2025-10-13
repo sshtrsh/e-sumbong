@@ -1,0 +1,162 @@
+.stats-container {
+  padding: 16px;
+}
+
+.crime-types-card {
+  margin: 16px 0;
+
+  .chart-container {
+    margin-bottom: 16px;
+    height: 300px;
+    position: relative;
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+  }
+
+  .crime-stats-list {
+    margin-top: 16px;
+
+    .crime-type-item {
+      margin-bottom: 16px;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      .crime-type-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 8px;
+
+        .crime-type-name {
+          font-weight: 500;
+          color: var(--ion-text-color);
+        }
+
+        .crime-type-count {
+          font-weight: 600;
+          color: var(--ion-color-primary);
+          background: rgba(var(--ion-color-primary-rgb), 0.1);
+          padding: 2px 8px;
+          border-radius: 12px;
+          font-size: 0.875rem;
+        }
+      }
+
+      .crime-type-progress {
+        margin-bottom: 4px;
+        --background: rgba(var(--ion-color-primary-rgb), 0.1);
+        --progress-background: var(--ion-color-primary);
+      }
+
+      .crime-type-percentage {
+        font-size: 0.75rem;
+        color: var(--ion-text-color);
+        opacity: 0.7;
+        display: block;
+        text-align: right;
+      }
+    }
+  }
+}
+
+.weekly-chart-card {
+  margin: 16px 0;
+
+  .chart-container {
+    margin-bottom: 16px;
+    height: 300px;
+    position: relative;
+
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+      image-rendering: -webkit-optimize-contrast;
+      image-rendering: crisp-edges;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+  }
+
+  .notorious-day {
+    text-align: center;
+    margin-top: 16px;
+    padding: 12px;
+    background: rgba(var(--ion-color-primary-rgb), 0.1);
+    border-radius: 8px;
+    border: 2px solid var(--ion-color-primary);
+
+    p {
+      margin: 0;
+      font-weight: 600;
+      color: var(--ion-color-primary);
+      font-size: 1.1rem;
+    }
+  }
+}
+
+
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 50vh;
+
+  ion-spinner {
+    margin-bottom: 16px;
+  }
+
+  p {
+    color: var(--ion-text-color);
+    opacity: 0.7;
+    margin: 0;
+  }
+}
+
+.no-data {
+  text-align: center;
+  padding: 32px 16px;
+  color: var(--ion-text-color);
+  opacity: 0.6;
+
+  ion-icon {
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.875rem;
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 576px) {
+  .stats-container {
+    padding: 12px;
+  }
+
+  .stat-card {
+    ion-card-content {
+      padding: 12px 8px;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+    }
+  }
+}

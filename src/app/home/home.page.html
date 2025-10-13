@@ -19,33 +19,6 @@
     <p>Report incidents and view crime patterns in your area</p>
   </div>
 
-  <!-- Quick Stats -->
-<div class="stats-section">
-  <ion-card class="stat-card">
-    <ion-card-content>
-      <ion-icon name="document-text" color="medium"></ion-icon>
-      <h3>0</h3>
-      <p>No reports yet</p>
-    </ion-card-content>
-  </ion-card>
-
-  <ion-card class="stat-card">
-    <ion-card-content>
-      <ion-icon name="location" color="medium"></ion-icon>
-      <h3>0</h3>
-      <p>No hotspots yet</p>
-    </ion-card-content>
-  </ion-card>
-
-  <ion-card class="stat-card">
-    <ion-card-content>
-      <ion-icon name="trending-up" color="medium"></ion-icon>
-      <h3>0%</h3>
-      <p>No data yet</p>
-    </ion-card-content>
-  </ion-card>
-</div>
-
   <!-- Main Action Cards -->
   <div class="action-cards">
     <!-- Report Crime Card -->
@@ -67,45 +40,18 @@
         </div>
         <h2>Crime Map</h2>
         <p>View hotspots & patterns</p>
-        <ion-badge color="success">K-Means Active</ion-badge>
       </ion-card-content>
     </ion-card>
 
     <!-- Statistics Card -->
-    <ion-card class="action-card" button routerLink="/stats">
+    <ion-card class="action-card" button routerLink="/analytics-dashboard">
       <ion-card-content>
         <div class="card-icon stats">
           <ion-icon name="bar-chart-outline"></ion-icon>
         </div>
         <h2>Statistics</h2>
-        <p>Analytics & predictions</p>
+        <p>Analytics/Dashboard</p>
       </ion-card-content>
     </ion-card>
   </div>
-
-  <!-- Predictive Analytics Section -->
-  <ion-card class="predictive-card">
-    <ion-card-header>
-      <ion-card-title>
-        <ion-icon name="analytics" color="primary"></ion-icon>
-        Predictive Insights
-      </ion-card-title>
-    </ion-card-header>
-    <ion-card-content>
-      <div class="insight-item">
-        <ion-icon name="warning" color="warning"></ion-icon>
-        <div class="insight-text">
-          <strong>High Risk Area</strong>
-          <p>Main Street shows increased theft activity</p>
-        </div>
-      </div>
-      <div class="insight-item">
-        <ion-icon name="time" color="success"></ion-icon>
-        <div class="insight-text">
-          <strong>Peak Hours</strong>
-          <p>6 PM - 10 PM: 60% of incidents occur</p>
-        </div>
-      </div>
-    </ion-card-content>
-  </ion-card>
 </ion-content>

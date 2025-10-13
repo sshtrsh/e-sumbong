@@ -1,6 +1,8 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy } from '@angular/core';
 import * as L from 'leaflet';
 import 'leaflet.heat';
+import { FirebaseService, CrimeReport } from '../../services/firebase.service';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-map',
@@ -8,91 +10,39 @@ import 'leaflet.heat';
   styleUrls: ['./map.page.scss'],
   standalone: false,
 })
-export class MapPage implements AfterViewInit {
+export class MapPage implements AfterViewInit, OnDestroy {
   private map!: L.Map;
   private markers: L.Marker[] = [];
   private heatmapLayer: any;
+  private reportsSubscription!: Subscription;
 
   // Map settings
-  viewType: 'markers' | 'heatmap' = 'markers';
+  viewType: 'markers' | 'heatmap' | 'clusters' = 'markers';
   selectedCrimeTypes: string[] = [];
   showStatsPanel: boolean = false;
-  
+
+  private currentReports: CrimeReport[] = [];
+
+  // Firebase data
+  reports$: Observable<CrimeReport[]>;
+
   // Crime types for filtering
   crimeTypes = [
     { value: 'theft', label: 'Theft', color: '#ef4444' },
+    { value: 'robbery', label: 'Robbery', color: '#dc2626' },
     { value: 'assault', label: 'Assault', color: '#f59e0b' },
     { value: 'burglary', label: 'Burglary', color: '#d97706' },
     { value: 'vandalism', label: 'Vandalism', color: '#7c3aed' },
     { value: 'drug', label: 'Drug', color: '#ec4899' },
     { value: 'fraud', label: 'Fraud', color: '#8b5cf6' },
     { value: 'harassment', label: 'Harassment', color: '#06b6d4' },
+    { value: 'suspicious', label: 'Suspicious', color: '#10b981' },
     { value: 'other', label: 'Other', color: '#6b7280' }
   ];
 
-  // Sample crime reports data
-  private sampleReports = [
-    {
-      id: 1,
-      crimeType: 'theft',
-      location: 'Parian Market',
-      lat: 14.2002,
-      lng: 121.1533,
-      description: 'Stolen wallet from market vendor',
-      status: 'verified',
-      timestamp: '2024-01-15T10:30:00'
-    },
-    {
-      id: 2,
-      crimeType: 'assault',
-      location: 'Parian Elementary School',
-      lat: 14.2015,
-      lng: 121.1520,
-      description: 'Physical altercation near school gate',
-      status: 'verified',
-      timestamp: '2024-01-14T18:45:00'
-    },
-    {
-      id: 3,
-      crimeType: 'theft',
-      location: 'Parian Barangay Hall',
-      lat: 14.1998,
-      lng: 121.1545,
-      description: 'Snatched phone from pedestrian',
-      status: 'verified',
-      timestamp: '2024-01-13T14:20:00'
-    },
-    {
-      id: 4,
-      crimeType: 'vandalism',
-      location: 'Parian Basketball Court',
-      lat: 14.2020,
-      lng: 121.1510,
-      description: 'Graffiti on public walls',
-      status: 'verified',
-      timestamp: '2024-01-12T21:15:00'
-    },
-    {
-      id: 5,
-      crimeType: 'drug',
-      location: 'Parian Alley 5',
-      lat: 14.2005,
-      lng: 121.1550,
-      description: 'Suspected drug activity',
-      status: 'under investigation',
-      timestamp: '2024-01-11T23:30:00'
-    },
-    {
-      id: 6,
-      crimeType: 'theft',
-      location: 'Parian Road',
-      lat: 14.2010,
-      lng: 121.1540,
-      description: 'Car break-in',
-      status: 'verified',
-      timestamp: '2024-01-10T20:00:00'
-    }
-  ];
+  constructor(private firebaseService: FirebaseService) {
+    this.reports$ = this.firebaseService.getReports();
+  }
 
   ngAfterViewInit() {
     setTimeout(() => {
@@ -101,12 +51,21 @@ export class MapPage implements AfterViewInit {
     }, 100);
   }
 
+  ngOnDestroy() {
+    if (this.reportsSubscription) {
+      this.reportsSubscription.unsubscribe();
+    }
+    if (this.map) {
+      this.map.remove();
+    }
+  }
+
   private initializeMap() {
     try {
-      // Barangay Parian, Calamba City coordinates
-      const parianCenter: L.LatLngExpression = [14.2000, 121.1530];
-      
-      this.map = L.map('map').setView(parianCenter, 15);
+      // Default center (can be updated based on barangay location)
+      const defaultCenter: L.LatLngExpression = [14.2000, 121.1530];
+
+      this.map = L.map('map').setView(defaultCenter, 15);
 
       // Add OpenStreetMap tiles
       L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -117,19 +76,25 @@ export class MapPage implements AfterViewInit {
       // Add scale control
       L.control.scale({ imperial: false }).addTo(this.map);
 
+      // Subscribe to reports and update map when data changes
+      this.reportsSubscription = this.reports$.subscribe(reports => {
+        this.currentReports = reports;
+        this.updateMapView(reports);
+      });
+
     } catch (error) {
       console.error('Error initializing map:', error);
     }
   }
 
   private loadMapData() {
-    this.updateMapView();
+    // Data is loaded via subscription in initializeMap
   }
 
   // View type controls
-  setViewType(type: 'markers' | 'heatmap') {
+  setViewType(type: 'markers' | 'heatmap' | 'clusters') {
     this.viewType = type;
-    this.updateMapView();
+    this.updateMapView(this.currentReports);
   }
 
   // Crime type filtering
@@ -140,53 +105,93 @@ export class MapPage implements AfterViewInit {
     } else {
       this.selectedCrimeTypes.push(crimeType);
     }
-    this.updateMapView();
+    this.updateMapView(this.currentReports);
   }
+
+
 
   // Stats panel toggle
   toggleStatsPanel() {
     this.showStatsPanel = !this.showStatsPanel;
   }
 
-  private updateMapView() {
+  private updateMapView(reports: CrimeReport[]) {
     this.clearMapLayers();
-    
-    const filteredReports = this.getFilteredReports();
-    
+
+    const filteredReports = this.getFilteredReports(reports);
+
     if (this.viewType === 'markers') {
       this.showMarkers(filteredReports);
-    } else {
+    } else if (this.viewType === 'heatmap') {
       this.showHeatmap(filteredReports);
+    } else if (this.viewType === 'clusters') {
+      this.showClusters(filteredReports);
+    }
+
+    // Fit map to show all markers if there are any
+    if (filteredReports.length > 0 && this.markers.length > 0) {
+      const group = new (L as any).featureGroup(this.markers);
+      this.map.fitBounds(group.getBounds().pad(0.1));
     }
   }
 
-  private showMarkers(reports: any[]) {
+  private showMarkers(reports: CrimeReport[]) {
     reports.forEach(report => {
-      const icon = this.getCrimeIcon(report.crimeType);
-      const marker = L.marker([report.lat, report.lng], { icon })
-        .bindPopup(this.createPopupContent(report))
-        .addTo(this.map);
-      
-      this.markers.push(marker);
+      if (report.lat && report.lng) {
+        const icon = this.getCrimeIcon(report.crimeType);
+        const marker = L.marker([report.lat, report.lng], { icon })
+          .bindPopup(this.createPopupContent(report))
+          .addTo(this.map);
+
+        this.markers.push(marker);
+      }
     });
   }
 
-  private showHeatmap(reports: any[]) {
-    const heatPoints = reports.map(report => [report.lat, report.lng, 1] as [number, number, number]);
-    
-    // @ts-ignore - Leaflet heat plugin
-    this.heatmapLayer = L.heatLayer(heatPoints, {
-      radius: 25,
-      blur: 15,
-      maxZoom: 17,
-      gradient: {
-        0.4: 'blue',
-        0.6: 'cyan',
-        0.7: 'lime',
-        0.8: 'yellow',
-        1.0: 'red'
+  private showHeatmap(reports: CrimeReport[]) {
+    // Create density-based heat points
+    const heatPoints: [number, number, number][] = [];
+
+    // Group reports by location to create density
+    const locationGroups: { [key: string]: CrimeReport[] } = {};
+    reports.forEach(report => {
+      if (report.lat && report.lng) {
+        const key = `${report.lat.toFixed(4)},${report.lng.toFixed(4)}`;
+        if (!locationGroups[key]) {
+          locationGroups[key] = [];
+        }
+        locationGroups[key].push(report);
       }
-    }).addTo(this.map);
+    });
+
+    // Create heat points with intensity based on density
+    Object.values(locationGroups).forEach(group => {
+      const firstReport = group[0];
+      const intensity = Math.min(group.length * 0.5, 3); // Scale intensity, max 3
+      heatPoints.push([firstReport.lat!, firstReport.lng!, intensity]);
+    });
+
+    if (heatPoints.length > 0) {
+      // @ts-ignore - Leaflet heat plugin
+      this.heatmapLayer = L.heatLayer(heatPoints, {
+        radius: 30,
+        blur: 20,
+        maxZoom: 16,
+        max: 3,
+        gradient: {
+          0.2: 'blue',
+          0.4: 'cyan',
+          0.6: 'lime',
+          0.8: 'yellow',
+          1.0: 'red'
+        }
+      }).addTo(this.map);
+    }
+  }
+
+  private showClusters(reports: CrimeReport[]) {
+    // For now, show markers as clusters (can be enhanced with leaflet.markercluster later)
+    this.showMarkers(reports);
   }
 
   private getCrimeIcon(crimeType: string): L.Icon {
@@ -207,7 +212,7 @@ export class MapPage implements AfterViewInit {
     });
   }
 
-  private createPopupContent(report: any): string {
+  private createPopupContent(report: CrimeReport): string {
     const crimeTypeObj = this.crimeTypes.find(ct => ct.value === report.crimeType);
     const crimeTypeLabel = crimeTypeObj ? crimeTypeObj.label : 'Other';
 
@@ -217,14 +222,16 @@ export class MapPage implements AfterViewInit {
           ${crimeTypeLabel}
         </div>
         <h3 style="margin: 0 0 8px 0; font-size: 14px;">${report.location}</h3>
-        <p style="margin: 0 0 6px 0; font-size: 12px; color: #666;"><strong>Date:</strong> ${new Date(report.timestamp).toLocaleDateString()}</p>
-        <p style="margin: 0; font-size: 12px; color: #666;"><strong>Description:</strong> ${report.description}</p>
+        <p style="margin: 0 0 6px 0; font-size: 12px; color: #666;"><strong>Date:</strong> ${report.date} ${report.time || ''}</p>
+        <p style="margin: 0 0 6px 0; font-size: 12px; color: #666;"><strong>Description:</strong> ${report.description}</p>
+        ${!report.anonymous ? `<p style="margin: 0 0 6px 0; font-size: 12px; color: #666;"><strong>Reporter:</strong> ${report.reporterName}</p>` : ''}
         <div style="margin-top: 8px; padding: 4px; background: #f3f4f6; border-radius: 4px; font-size: 11px;">
           Status: <strong>${report.status}</strong>
         </div>
       </div>
     `;
   }
+
 
   private clearMapLayers() {
     // Clear markers
@@ -238,28 +245,31 @@ export class MapPage implements AfterViewInit {
     }
   }
 
-  private getFilteredReports() {
-    if (this.selectedCrimeTypes.length === 0) {
-      return this.sampleReports;
+  private getFilteredReports(reports: CrimeReport[]): CrimeReport[] {
+    let filtered = reports.filter(report => report.status === 'verified');
+
+    if (this.selectedCrimeTypes.length > 0) {
+      filtered = filtered.filter(report =>
+        this.selectedCrimeTypes.includes(report.crimeType)
+      );
     }
-    return this.sampleReports.filter(report => 
-      this.selectedCrimeTypes.includes(report.crimeType)
-    );
+
+    return filtered;
   }
 
   // Statistics Methods
-  getTotalReports(): number {
-    return this.sampleReports.length;
+  getTotalReports(reports: CrimeReport[]): number {
+    return reports.length;
   }
 
-  getVerifiedReports(): number {
-    return this.sampleReports.filter(report => report.status === 'verified').length;
+  getVerifiedReports(reports: CrimeReport[]): number {
+    return reports.filter(report => report.status === 'verified').length;
   }
 
-  getTopCrimes(): any[] {
+  getTopCrimes(reports: CrimeReport[]): any[] {
     const crimeCounts: { [key: string]: number } = {};
-    
-    this.sampleReports.forEach(report => {
+
+    reports.forEach(report => {
       crimeCounts[report.crimeType] = (crimeCounts[report.crimeType] || 0) + 1;
     });
 
@@ -272,30 +282,20 @@ export class MapPage implements AfterViewInit {
       .slice(0, 5);
   }
 
-  getRecentReports(days: number): number {
+  getRecentReports(reports: CrimeReport[], days: number): number {
     const cutoffDate = new Date();
     cutoffDate.setDate(cutoffDate.getDate() - days);
-    
-    return this.sampleReports.filter(report => 
+
+    return reports.filter(report =>
       new Date(report.timestamp) >= cutoffDate
     ).length;
   }
 
-  getFilteredReportsCount(): number {
-    return this.getFilteredReports().length;
-  }
-
-  getClustersCount(): number {
-    return 0; // For K-means later
+  getFilteredReportsCount(reports: CrimeReport[]): number {
+    return this.getFilteredReports(reports).length;
   }
 
   openFilters() {
     console.log('Filters opened');
-  }
-
-  ngOnDestroy() {
-    if (this.map) {
-      this.map.remove();
-    }
   }
 }

@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { StatsPage } from './stats.page';
+import { StatsPage } from './analytics.page';
 
 describe('StatsPage', () => {
   let component: StatsPage;

@@ -24,8 +24,8 @@ const routes: Routes = [
     loadChildren: () => import('./pages/map/map.module').then( m => m.MapPageModule)
   },
   {
-    path: 'stats',
-    loadChildren: () => import('./pages/stats/stats.module').then( m => m.StatsPageModule)
+    path: 'analytics-dashboard',
+    loadChildren: () => import('./pages/analytics-dashboard/analytics.module').then( m => m.AnalyticsPageModule)
   },
   {
     path: 'admin-dashboard',

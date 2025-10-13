@@ -21,26 +21,32 @@
       <div class="control-section">
         <div class="control-label">View Type</div>
         <div class="view-segment">
-          <button 
-            class="segment-button" 
+          <button
+            class="segment-button"
             [class.active]="viewType === 'markers'"
             (click)="setViewType('markers')">
             Markers
           </button>
-          <button 
-            class="segment-button" 
+          <button
+            class="segment-button"
             [class.active]="viewType === 'heatmap'"
             (click)="setViewType('heatmap')">
             Heatmap
           </button>
+          <button
+            class="segment-button"
+            [class.active]="viewType === 'clusters'"
+            (click)="setViewType('clusters')">
+            Clusters
+          </button>
         </div>
       </div>
 
-      <div class="control-section" *ngIf="viewType === 'markers'">
+      <div class="control-section">
         <div class="control-label">Crime Types</div>
         <div class="crime-filter">
-          <div 
-            *ngFor="let crimeType of crimeTypes" 
+          <div
+            *ngFor="let crimeType of crimeTypes"
             class="filter-chip"
             [class.active]="selectedCrimeTypes.includes(crimeType.value)"
             (click)="toggleCrimeType(crimeType.value)">
@@ -48,6 +54,8 @@
           </div>
         </div>
       </div>
+
+
     </div>
 
     <!-- Statistics Panel -->
@@ -60,20 +68,20 @@
       </div>
       
       <div class="stats-content">
-        <div class="stat-card">
-          <div class="stat-number">{{ getTotalReports() }}</div>
+        <div class="stat-card" *ngIf="reports$ | async as reports">
+          <div class="stat-number">{{ getTotalReports(reports) }}</div>
           <div class="stat-label">Total Reports</div>
         </div>
-        
-        <div class="stat-card">
-          <div class="stat-number">{{ getVerifiedReports() }}</div>
+
+        <div class="stat-card" *ngIf="reports$ | async as reports">
+          <div class="stat-number">{{ getVerifiedReports(reports) }}</div>
           <div class="stat-label">Verified Cases</div>
         </div>
-        
-        <div class="crime-frequency">
+
+        <div class="crime-frequency" *ngIf="reports$ | async as reports">
           <h4>Most Frequent Crimes</h4>
           <div class="frequency-list">
-            <div *ngFor="let crime of getTopCrimes()" class="frequency-item">
+            <div *ngFor="let crime of getTopCrimes(reports)" class="frequency-item">
               <span class="crime-name">{{ crime.type }}</span>
               <span class="crime-count">{{ crime.count }}</span>
             </div>
